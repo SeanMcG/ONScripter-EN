@@ -62,7 +62,7 @@ protected:
     int num_of_sar_archives;
 
     int readArchive( ArchiveInfo *ai, int archive_type = ARCHIVE_TYPE_SAR, int offset = 0 );
-    int getIndexFromFile( ArchiveInfo *ai, const char *file_name );
+    int getIndexFromFile( ArchiveInfo *ai, const char *file_name ) const;
     size_t getFileSub( ArchiveInfo *ai, const char *file_name, unsigned char *buf );
 
 #ifdef TOOLS_BUILD

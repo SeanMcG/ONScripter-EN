@@ -61,8 +61,6 @@ protected:
     char *file_full_path;
     char *file_sub_path;
     size_t file_path_len;
-    char *capital_name;
-    char *capital_name_tmp;
 
     PathProvider *archive_path;
     unsigned char key_table[256];
@@ -112,7 +110,7 @@ protected:
     int getbit( FILE *fp, int n );
     size_t decodeSPB( FILE *fp, size_t offset, unsigned char *buf );
     size_t decodeLZSS( struct ArchiveInfo *ai, int no, unsigned char *buf );
-    int getRegisteredCompressionType( const char *file_name );
+    int getRegisteredCompressionType( const char *file_name ) const;
     size_t getDecompressedFileLength( int type, FILE *fp, size_t offset );
     
 private:

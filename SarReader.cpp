@@ -405,9 +405,10 @@ int SarReader::getNumFiles(){
     return num;
 }
 
-int SarReader::getIndexFromFile( ArchiveInfo *ai, const char *file_name )
+int SarReader::getIndexFromFile( ArchiveInfo *ai, const char *file_name ) const
 {
     unsigned int i, len;
+    char *capital_name = new char[MAX_FILE_NAME_LENGTH];
 
     len = strlen( file_name );
     if ( len > MAX_FILE_NAME_LENGTH ) len = MAX_FILE_NAME_LENGTH;
@@ -421,6 +422,8 @@ int SarReader::getIndexFromFile( ArchiveInfo *ai, const char *file_name )
     for ( i=0 ; i<ai->num_of_files ; i++ ){
         if ( !strcmp( capital_name, ai->fi_list[i].name ) ) break;
     }
+
+    delete[] capital_name;
 
     return i;
 }

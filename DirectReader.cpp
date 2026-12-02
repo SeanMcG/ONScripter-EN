@@ -73,9 +73,6 @@ DirectReader::DirectReader( PathProvider &provider, const unsigned char *key_tab
     file_sub_path = NULL;
     file_path_len = 0;
 
-    capital_name = new char[MAX_FILE_NAME_LENGTH*2+1];
-    capital_name_tmp = new char[MAX_FILE_NAME_LENGTH*3+1];
-
     archive_path = &provider;
 
     int i;
@@ -103,8 +100,6 @@ DirectReader::~DirectReader()
 {
     if (file_full_path) delete[] file_full_path;
     if (file_sub_path)  delete[] file_sub_path;
-    delete[] capital_name;
-    delete[] capital_name_tmp;
 
     delete[] read_buf;
     delete[] decomp_buffer;
@@ -349,9 +344,11 @@ void DirectReader::registerCompressionType( const char *ext, int type )
     last_registered_compression_type = last_registered_compression_type->next;
 }
     
-int DirectReader::getRegisteredCompressionType( const char *file_name )
+int DirectReader::getRegisteredCompressionType( const char *file_name ) const
 {
     const char *ext_buf = file_name + strlen(file_name);
+    char *capital_name = new char[MAX_FILE_NAME_LENGTH];
+
     while( *ext_buf != '.' && ext_buf != file_name ) ext_buf--;
     ext_buf++;
     
@@ -362,10 +359,12 @@ int DirectReader::getRegisteredCompressionType( const char *file_name )
     
     RegisteredCompressionType *reg = root_registered_compression_type.next;
     while (reg){
-        if ( !strcmp( capital_name, reg->ext ) ) return reg->type;
+        if ( !strcmp( capital_name, reg->ext ) ) { delete[] capital_name; return reg->type; }
 
         reg = reg->next;
     }
+
+    delete[] capital_name;
 
     return NO_COMPRESSION;
 }
@@ -380,6 +379,8 @@ FILE *DirectReader::getFileHandle( const char *file_name, int &compression_type,
 {
     //NOTE: file_name is assumed to use SJIS encoding
     FILE *fp = NULL;
+    char *capital_name = NULL;
+    char *capital_name_tmp = NULL;
     unsigned int i;
 
     if (file_name == NULL) {
@@ -389,6 +390,7 @@ FILE *DirectReader::getFileHandle( const char *file_name, int &compression_type,
     compression_type = NO_COMPRESSION;
     size_t len = strlen( file_name );
     if ( len > MAX_FILE_NAME_LENGTH ) len = MAX_FILE_NAME_LENGTH;
+    capital_name = new char[len];
     memcpy( capital_name, file_name, len );
     capital_name[ len ] = '\0';
 //Mion: need to do more careful SJIS checking in this next part
@@ -404,6 +406,7 @@ FILE *DirectReader::getFileHandle( const char *file_name, int &compression_type,
     }
 
 #ifdef RECODING_FILENAMES
+    capital_name_tmp = new char[MAX_FILE_NAME_LENGTH];
     // First try Shift_JIS, if we need to
     if (has_nonascii && !(fp = fopen(capital_name, "rb"))) {
         // Try UTF-8
@@ -426,6 +429,9 @@ FILE *DirectReader::getFileHandle( const char *file_name, int &compression_type,
 #endif
     }
     if (fp) fclose(fp);
+    if (capital_name_tmp) delete[] capital_name_tmp;
+#else
+    (void) capital_name_tmp;
 #endif
     
     *length = 0;
@@ -439,6 +445,8 @@ FILE *DirectReader::getFileHandle( const char *file_name, int &compression_type,
             *length = ftell( fp );
         }
     }
+
+    if (capital_name) delete[] capital_name;
 
     return fp;
 }
