@@ -341,6 +341,7 @@ case "$PLATFORM" in
 *86_64*|amd64*)   echo "x86_64";   ARCH=x86_64;;
 *86*)      ARCH=`expr "x$PLATFORM" : 'x\(.*86\).*'`; \
            echo "$ARCH";;
+*aarch64*) echo "ARM64";   ARCH=arm64;;
 *powerpc*) echo "PowerPC";  ARCH=ppc;;
 *)         echo "unknown";;
 esac
