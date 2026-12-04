@@ -341,6 +341,7 @@ case "$PLATFORM" in
 *86_64*|amd64*)   echo "x86_64";   ARCH=x86_64;;
 *86*)      ARCH=`expr "x$PLATFORM" : 'x\(.*86\).*'`; \
            echo "$ARCH";;
+*aarch64*) echo "ARM64";   ARCH=arm64;;
 *powerpc*) echo "PowerPC";  ARCH=ppc;;
 *)         echo "unknown";;
 esac
@@ -593,8 +594,10 @@ if $USE_CPU_GFX
 then
     USE_X86_GFX=false;
     USE_PPC_GFX=false;
+    USE_AARCH64_GFX=false;
 
     case "x$ARCH" in
+    xarm64) USE_AARCH64_GFX=true ;;
     xx86_64) USE_X86_GFX=true ;;
     x*86)    USE_X86_GFX=true ;;
     xppc)    USE_PPC_GFX=true ;;
@@ -644,6 +647,12 @@ then
             ;;
         *) echo "no"; USE_PPC_GFX=false; USE_CPU_GFX=false ;;
         esac
+
+    elif $USE_AARCH64_GFX
+    then
+        GFX_EXT_OBJS=
+        CFLAGSEXTRA="$CFLAGSEXTRA -DUSE_AARCH64_GFX"
+        echo "     Compiling with NEON custom graphics routines"
     fi
 
     if not $USE_CPU_GFX
@@ -1158,6 +1167,7 @@ export CXXSTD   := $CXXSTD
 
 export CC      := $CC
 export CXX     := $CXX
+export AS      := $CC
 export MAKE    := $MAKE
 export GNUMAKE := $MAKE
 export AR      := $AR
@@ -1265,7 +1275,7 @@ fi
 cat >> Makefile <<_EOF
 
 .SUFFIXES:
-.SUFFIXES: $OBJ .cpp .h .c
+.SUFFIXES: $OBJ .cpp .h .c .S
 
 ifdef DEBUG
 OSCFLAGS = -O0 -g -pg -ggdb -pipe -Wpointer-arith $WERROR $STRICT \$(OSCFLAGSEXTRA) \$(SANFLAGS)
@@ -1388,6 +1398,13 @@ cat >> Makefile <<_EOF
 
 graphics_altivec.o: graphics_altivec.cpp graphics_altivec.h graphics_common.h graphics_sum.h
 	\$(CXX) \$(CXXSTD) \$(OSCFLAGS) \$(INCS) \$(DEPFLAGS) \$(DEFS) $GFX_MALTIVEC_FLAGS -c \$< -o \$@
+_EOF
+elif $USE_AARCH64_GFX
+then
+cat >> Makefile <<_EOF
+
+graphics_neon.o: graphics_neon.cpp graphics_neon.h graphics_common.h graphics_sum.h graphics_blend.h
+	\$(CXX) \$(CXXSTD) \$(OSCFLAGS) \$(INCS) \$(DEPFLAGS) \$(DEFS) -c \$< -o \$@
 _EOF
 fi
 

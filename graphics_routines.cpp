@@ -37,6 +37,10 @@
 #include "graphics_altivec.h"
 #endif
 
+#if defined(USE_AARCH64_GFX)
+#include "graphics_neon.h"
+#endif
+
 #include "resize_image.h"
 
 namespace ons_gfx {
@@ -183,7 +187,11 @@ void imageFilterBlend(Uint32 *dst_buffer, Uint32 *src_buffer,
 void imageFilterEffectBlend(Uint32 *dst_buffer, Uint32 *src1_buffer,
                                            Uint32 *src2_buffer, Uint32 mask2, int length)
 {
-#if defined(USE_X86_GFX)
+#if defined(USE_AARCH64_GFX) && !defined(MACOSX)
+    if (cpufuncs & CPUF_AARCH64_NEON) {
+        imageFilterEffectBlend_NEON(dst_buffer, src1_buffer, src2_buffer, mask2, length);
+    }
+#elif defined(USE_X86_GFX)
 #ifndef MACOSX
     if (cpufuncs & CPUF_X86_SSE2) {
 #endif // !MACOSX

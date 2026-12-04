@@ -93,6 +93,8 @@ static void optionHelp()
     printf( "      --disable-cpu-gfx\tdo not use MMX/SSE2 graphics acceleration routines\n");
 #elif  USE_PPC_GFX
     printf( "      --disable-cpu-gfx\tdo not use Altivec graphics acceleration routines\n");
+#elif  USE_AARCH64_GFX
+    printf( "      --disable-cpu-gfx\tdo not use NEON graphics acceleration routines\n");
 #endif
     printf( "      --automode-time time\tdefault time at clickwaits before continuing, when in automode\n");
     printf( "      --enable-wheeldown-advance\tadvance the text on mouse wheeldown event\n");

@@ -38,7 +38,8 @@ namespace ons_gfx {
         CPUF_X86_MMX        =  1,
         CPUF_X86_SSE        =  2,
         CPUF_X86_SSE2       =  4,
-        CPUF_PPC_ALTIVEC    =  8
+        CPUF_PPC_ALTIVEC    =  8,
+        CPUF_AARCH64_NEON   =  16
     };
 
     void setCpufuncs(unsigned int func);

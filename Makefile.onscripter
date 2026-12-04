@@ -5,6 +5,8 @@
 
 TARGET ?= onscripter-en
 
+ARCH := $(shell uname -m)
+
 TDIR = tools/
 TOOLBINS = sardec$(EXESUFFIX) nsadec$(EXESUFFIX)	\
         ns2dec$(EXESUFFIX) nscdec$(EXESUFFIX)	\
@@ -37,7 +39,9 @@ GUI_OBJS = ONScripterReporter$(OBJSUFFIX)           \
 	ShiftJISData$(OBJSUFFIX)
 DECODER_OBJS = DirectReader$(OBJSUFFIX) SarReader$(OBJSUFFIX)	\
                NsaReader$(OBJSUFFIX)
+GRAPHICS_ACCEL_OBJS-aarch64 = graphics_neon$(OBJSUFFIX) imagefilter_neon$(OBJSUFFIX)
 ONSCRIPTER_OBJS = onscripter$(OBJSUFFIX) $(DECODER_OBJS)		\
+                  $(GRAPHICS_ACCEL_OBJS-$(ARCH))                        \
                   ScriptHandler$(OBJSUFFIX) ScriptParser$(OBJSUFFIX)	\
                   ScriptParser_command$(OBJSUFFIX) $(GUI_OBJS)		\
                   sjis2utf16$(OBJSUFFIX) $(EXT_OBJS) $(OTHER_OBJS)	\
@@ -197,6 +201,9 @@ $(TDIR)sjis2utf16$(OBJSUFFIX): sjis2utf16.cpp
 
 .cpp$(OBJSUFFIX):
 	$(CXX) -c $(CXXSTD) $(OSCFLAGS) $(INCS) $(DEPFLAGS) $(DEFS) $<
+
+.S$(OBJSUFFIX):
+	$(AS) -c -o $@ $(DEPFLAGS) $<
 
 $(TDIR)sardec$(OBJSUFFIX): $(READER_HEADER) SarReader.h
 $(TDIR)sarconv$(OBJSUFFIX): $(READER_HEADER) SarReader.h

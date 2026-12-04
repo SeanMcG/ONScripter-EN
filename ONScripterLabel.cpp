@@ -73,6 +73,9 @@ typedef HINSTANCE (WINAPI *ShellExecuteA_t)(HWND, LPCSTR, LPCSTR, LPCSTR, LPCSTR
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <pwd.h>
+#ifdef USE_AARCH64_GFX
+#include <sys/auxv.h>
+#endif // USE_AARCH64_GFX
 #endif
 #if !defined(WIN32) && !defined(MACOSX)
 #include "resources.h"
@@ -815,6 +818,20 @@ ONScripterLabel::ONScripterLabel()
         }
         printf("%s\n", altivec_present ? MESSAGE_PPC_ALTIVEC_SUPPORTED : MESSAGE_PPC_ALTIVEC_UNSUPPORTED);
         setCpufuncs(func);
+    }
+#elif defined(USE_AARCH64_GFX) && !defined(MACOSX) /* NOTE Apple support may come later */
+    // determine if this is really an AArch64 CPU (SeanMcG)
+    {
+            using namespace ons_gfx;
+            unsigned int func = CPUF_NONE;
+            bool is_aarch64 = (strncmp((char *)getauxval(AT_PLATFORM),"aarch64", 7) == 0);
+            printf("System info: AArch64 CPU, with functions: ");
+            if (is_aarch64) {
+                func |= CPUF_AARCH64_NEON;
+                printf("NEON "); /* NEON is _mandatory_ for AArch64 */
+            }
+            printf("\n");
+            setCpufuncs(func);
     }
 #else
     disableCpuGfx();
